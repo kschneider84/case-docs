@@ -2068,7 +2068,9 @@ paths:
               "$ref": "#/components/schemas/Profile"
       responses:
         '200':
-          description: Profile added
+          description: >-
+            Profile added. The returned profile has mainProfile set to false and
+            consentConfirmedAt set to the current server time in Unix seconds.
           content:
             application/json:
               schema:
@@ -2113,6 +2115,8 @@ paths:
           "$ref": "#/components/responses/Error400"
         '401':
           "$ref": "#/components/responses/Error401"
+        '404':
+          "$ref": "#/components/responses/Error404"
         '500':
           "$ref": "#/components/responses/Error500"
   "/v1/user/profiles/remove":
@@ -2699,6 +2703,11 @@ components:
           items:
             "$ref": "#/components/schemas/ParticipantMessage"
         hashedAccountID:
+          description: >-
+            Study-specific pseudonym derived from the stable user document ID when
+            account tracking is enabled. Newly created tracked participants use the
+            user ID instead of the login email; existing email-derived values are
+            replaced when the account-info migration runs.
           anyOf:
           - {"type":"string"}
           - {"type":"null"}
@@ -2734,18 +2743,22 @@ components:
           description: MongoDB ObjectID as a hex string. Generated on creation; identifies the existing profile on update.
         alias:
           type: string
+          description: >-
+            Automatically generated email-derived aliases mask both the local
+            part and domain, for example a****@e****. Existing aliases are retained
+            until changed; an email change updates recognized generated aliases.
         consentConfirmedAt:
           type: integer
           format: int64
         createdAt:
           type: integer
           format: int64
-          description: Unix timestamp in seconds; generated on creation.
+          description: Unix timestamp in seconds; generated on creation. Profile updates preserve the stored value.
         avatarID:
           type: string
         mainProfile:
           type: boolean
-          description: Whether this is the main profile. Updates preserve the existing value.
+          description: Whether this is the main profile. Updates preserve the existing value. Creating an additional profile always sets false.
       additionalProperties: true
     SurveyResponse:
       type: object
@@ -3227,10 +3240,6 @@ components:
         preferredLanguage:
           type: "string"
         failedLoginAttempts:
-          type: ["array","null"]
-          items:
-            type: "integer"
-        passwordResetTriggers:
           type: ["array","null"]
           items:
             type: "integer"

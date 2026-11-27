@@ -791,7 +791,11 @@ components:
             "$ref": "#/components/schemas/ParticipantMessage"
         hashedAccountID:
           type: string
-          description: Optional hashed account identifier used for account tracking.
+          description: >-
+            Optional hashed account identifier used for account tracking. Newly
+            created tracked participants use a study-specific pseudonym of the stable
+            user document ID instead of the login email. Existing email-derived
+            values are replaced when the account-info migration runs.
         isMainProfile:
           type: boolean
           description: Optional indicator of whether this participant represents the main profile.
@@ -5471,6 +5475,11 @@ paths:
                           type: integer
                         accountID:
                           type: string
+                          description: >-
+                            Participant's hashedAccountID when account tracking is
+                            enabled. Newly created tracked participants use a pseudonym
+                            of the stable user document ID; historical email-derived
+                            values change when the account-info migration runs.
                         mainProfile:
                           oneOf:
                           - type: boolean
@@ -5597,6 +5606,11 @@ paths:
                         type: integer
                       accountID:
                         type: string
+                        description: >-
+                          Participant's hashedAccountID when account tracking is
+                          enabled. Newly created tracked participants use a pseudonym
+                          of the stable user document ID; historical email-derived
+                          values change when the account-info migration runs.
                       mainProfile:
                         oneOf:
                         - type: boolean
